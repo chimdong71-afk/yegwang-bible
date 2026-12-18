@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스마트 성경공부</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#22406e">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="스마트성경">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+
+<style>
+body{margin:0;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#22406e;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.g{width:min(360px,88vw);text-align:center}.g h1{font-size:28px;margin:0 0 8px}.g p{font-size:17px;line-height:1.6;margin:0 0 18px;opacity:.9}
+.g input{width:100%;box-sizing:border-box;font-size:26px;text-align:center;letter-spacing:8px;padding:14px;border-radius:14px;border:0;margin-bottom:12px}
+.g button{width:100%;font-size:20px;font-weight:800;padding:14px;border-radius:14px;border:0;background:#ff7a00;color:#fff}
+.g .m{min-height:26px;margin-top:12px;font-size:16px}.g small{display:block;margin-top:22px;font-size:13px;opacity:.75}
+</style></head><body>
+<div class="g" id="g" hidden><h1>스마트 성경공부</h1><p>대구예광교회 성도 전용입니다.<br>교회에서 받은 입장 번호를 넣어 주세요.</p>
+<input id="c" type="password" inputmode="numeric" autocomplete="off" placeholder="입장 번호" aria-label="입장 번호">
+<button type="button" id="ok">들어가기</button><div class="m" id="m" role="status"></div>
+<small>성경전서 개역개정판 ⓒ (재)대한성서공회</small></div>
+<div class="g" id="w"><p>불러오는 중…</p></div>
+<script>
+(async()=>{const enc=new TextEncoder(),$=i=>document.getElementById(i);
+async function open(code){const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('yegwang-smart-bible'),iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ const r=await fetch('app.yb?v=fa7778c51b');if(!r.ok)throw new Error('net');const b=new Uint8Array(await r.arrayBuffer());
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)))}
+function show(h){document.open();document.write(h);document.close()}
+let saved=null;try{saved=localStorage.getItem('yegwang-gate')}catch(e){}
+if(saved){try{show(await open(saved));return}catch(e){if(e&&e.message==='net'){$('w').innerHTML='<p>인터넷에 연결한 뒤 다시 열어 주세요.</p>';return}}}
+$('w').hidden=true;$('g').hidden=false;$('c').focus();
+const go=async()=>{const v=$('c').value.trim();if(!v){$('m').textContent='입장 번호를 넣어 주세요.';return}
+ $('m').textContent='확인하는 중…';let h;try{h=await open(v)}catch(e){$('m').textContent=(e&&e.message==='net')?'인터넷에 연결한 뒤 다시 해 주세요.':'입장 번호가 맞지 않습니다.';return}
+ try{localStorage.setItem('yegwang-gate',v)}catch(e){}show(h)};
+$('ok').onclick=go;$('c').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+})();
+</script></body></html>

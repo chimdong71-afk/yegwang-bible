@@ -1,7 +1,7 @@
 {
  "name": "스마트 성경공부",
  "short_name": "스마트성경",
- "description": "대구예광교회 교육부 · 스마트폰으로 스마트하게 공부하는 스마트 성경공부",
+ "description": "대구예광교회 교육부 · 휴대폰·태블릿·컴퓨터에서 공부하는 스마트 성경공부",
  "lang": "ko",
  "start_url": "./index.html",
  "scope": "./",

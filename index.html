@@ -29,7 +29,7 @@ body{margin:0;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sa
 (async()=>{const enc=new TextEncoder(),$=i=>document.getElementById(i);
 async function open(code){const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode('yegwang-smart-bible'),iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
- const r=await fetch('app.yb?v=2f3595e44e');if(!r.ok)throw new Error('net');const b=new Uint8Array(await r.arrayBuffer());
+ const r=await fetch('app.yb?v=0d9aa41f5c');if(!r.ok)throw new Error('net');const b=new Uint8Array(await r.arrayBuffer());
  return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)))}
 function show(h){document.open();document.write(h);document.close()}
 let saved=null;try{saved=localStorage.getItem('yegwang-gate')}catch(e){}

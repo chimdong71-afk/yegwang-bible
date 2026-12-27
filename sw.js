@@ -7,4 +7,6 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
   e.respondWith(caches.open(C).then(c=>c.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}))));return}
  if(u.origin===location.origin&&/\/app\.yb$/.test(u.pathname)){
   e.respondWith(caches.open(C).then(c=>fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}).catch(()=>c.match(r,{ignoreSearch:true}))));return}
+ /* 첫 화면은 늘 서버에서 새로 받음: 브라우저가 10분 동안 기억하던 옛 화면이 나오지 않게 (2026-12-27) */
+ if(r.mode==='navigate'){e.respondWith(fetch(r.url,{cache:'no-store'}).then(res=>{if(res.ok&&u.origin===location.origin){const k=res.clone();caches.open(C).then(c=>c.put('index.html',k))}return res}).catch(()=>caches.match('index.html')));return}
  e.respondWith(fetch(r).catch(()=>caches.match(r)));});
